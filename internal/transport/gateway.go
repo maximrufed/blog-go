@@ -9,6 +9,7 @@ import (
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	blogv1 "github.com/maximrufed/blog-go/api/blog/v1"
+	"github.com/maximrufed/blog-go/internal/config"
 )
 
 //go:embed blog.swagger.json
@@ -17,7 +18,7 @@ var swaggerData []byte
 //go:embed swagger-ui
 var swaggerFiles embed.FS
 
-func RunRestServer(svc blogv1.BlogServiceServer) {
+func RunRestServer(svc blogv1.BlogServiceServer, cfg *config.Config) {
 	gwMux := runtime.NewServeMux()
 
 	if err := blogv1.RegisterBlogServiceHandlerServer(
@@ -51,7 +52,7 @@ func RunRestServer(svc blogv1.BlogServiceServer) {
 	mux.Handle("/", gwMux)
 
 	server := &http.Server{
-		Addr:    ":8080",
+		Addr:    cfg.HTTPAddr,
 		Handler: mux,
 	}
 
