@@ -1,0 +1,9 @@
+.git
+.gitignore
+.gitmodules
+third_party
+*.md
+.vscode
+db-data
+Dockerfile
+docker-compose.yml

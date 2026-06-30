@@ -18,7 +18,7 @@ var swaggerData []byte
 //go:embed swagger-ui
 var swaggerFiles embed.FS
 
-func RunRestServer(svc blogv1.BlogServiceServer, cfg config.Config) {
+func RunRestServer(svc blogv1.BlogServiceServer, cfg *config.Config) {
 	gwMux := runtime.NewServeMux()
 
 	if err := blogv1.RegisterBlogServiceHandlerServer(

@@ -11,3 +11,15 @@
 Генерация кода сервера bp `.proto` файла
 
 `./tools/proto-gen.sh`
+
+
+### Docker
+
+Собрать образ
+`docker build -t blog-go .`
+
+Запустить кнтейнер
+`docker run --rm -p 8080:8080 -p 50051:50051 blog-go`
+
+Запустить docker-compose
+`docker compose up`

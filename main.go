@@ -14,7 +14,7 @@ func main() {
 
 	go func() {
 		if err := transport.RunGrpcServer(svc, cfg); err != nil {
-			log.Fatalf("grcp server %v")
+			log.Fatalf("grcp server %v", err)
 		}
 	}()
 
