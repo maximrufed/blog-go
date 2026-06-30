@@ -23,3 +23,12 @@
 
 Запустить docker-compose
 `docker compose up`
+
+
+### Схема данных
+
+- main.go
+- transport layer (grpc, grpc-gateway)
+- handler
+- services (хранилище данных PostgreSql + Redis)
+- models
