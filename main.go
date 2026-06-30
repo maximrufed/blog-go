@@ -17,7 +17,12 @@ func main() {
 		log.Fatalf("posts store: %v", err)
 	}
 
-	svc := handler.New(postsStore)
+	likesStore, err := posts.ConnectRedis(cfg)
+	if err != nil {
+		log.Fatalf("redis store: %v", err)
+	}
+
+	svc := handler.New(postsStore, likesStore)
 
 	go func() {
 		if err := transport.RunGrpcServer(svc, cfg); err != nil {
