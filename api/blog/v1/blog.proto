@@ -1,0 +1,98 @@
+syntax = "proto3";
+
+package blog.v1;
+
+option go_package = "github.com/maximrufed/blog-go/api/blog/v1;blogv1";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+
+// Domain Models
+
+message Author {
+  int32 id = 1;
+  string nickname = 2;
+  string photo_url = 3;
+}
+
+message Post {
+  int32 id = 1;
+  Author author = 2;
+  string body = 3;
+  google.protobuf.Timestamp created_at = 4;
+  int32 likes_count = 5;
+  bool liked_by_me = 6;
+}
+
+// RPC Models
+
+message ListPostsRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+
+message ListPostsResponse {
+  repeated Post posts = 1;
+}
+
+message CreatePostRequest {
+  string body = 1;
+}
+
+message CreatePostResponse {
+  Post post = 1;
+}
+
+message EditPostRequest {
+  int32 id = 1;
+  string body = 2;
+}
+
+message EditPostResponse {
+  Post post = 1;
+}
+
+message DeletePostRequest { int32 id = 1; }
+
+message LikePostRequest { int32 id = 1; }
+message LikePostResponse { Post post = 1; }
+
+message UnlikePostRequest { int32 id = 1; }
+message UnlikePostResponse { Post post = 1; }
+
+
+service BlogService {
+  rpc ListPosts(ListPostsRequest) returns (ListPostsResponse) {
+    option (google.api.http) = {
+      get: "/posts"
+    };
+  }
+  rpc CreatePost(CreatePostRequest) returns (CreatePostResponse) {
+    option (google.api.http) = {
+      post: "/posts"
+      body: "*"
+    };
+  }
+  rpc EditPost(EditPostRequest) returns (EditPostResponse) {
+    option (google.api.http) = {
+      patch: "/posts/{id}"
+      body: "*"
+    };
+  }
+  rpc DeletePost(DeletePostRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/posts/{id}"
+    };
+  }
+  rpc LikePost(LikePostRequest) returns (LikePostResponse) {
+    option (google.api.http) = {
+      post: "/posts/{id}/like"
+    };
+  }
+  rpc UnlikePost(UnlikePostRequest) returns (UnlikePostResponse) {
+    option (google.api.http) = {
+      delete: "/posts/{id}/like"
+    };
+  }
+}
