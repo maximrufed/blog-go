@@ -3,18 +3,20 @@ package main
 import (
 	"log"
 
+	"github.com/maximrufed/blog-go/internal/config"
 	"github.com/maximrufed/blog-go/internal/server"
 	"github.com/maximrufed/blog-go/internal/transport"
 )
 
 func main() {
+	cfg := config.Get()
 	svc := &server.BlogService{}
 
 	go func() {
-		if err := transport.RunGrpcServer(":50051", svc); err != nil {
+		if err := transport.RunGrpcServer(svc, cfg); err != nil {
 			log.Fatalf("grcp server %v")
 		}
 	}()
 
-	transport.RunRestServer(svc)
+	transport.RunRestServer(svc, cfg)
 }
