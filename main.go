@@ -5,12 +5,18 @@ import (
 
 	"github.com/maximrufed/blog-go/internal/config"
 	"github.com/maximrufed/blog-go/internal/handler"
+	"github.com/maximrufed/blog-go/internal/logger"
 	posts "github.com/maximrufed/blog-go/internal/services"
 	"github.com/maximrufed/blog-go/internal/transport"
 )
 
 func main() {
 	cfg := config.Get()
+
+	if err := logger.Init(); err != nil {
+		log.Fatalf("logger: %v", err)
+	}
+	defer logger.Log.Sync()
 
 	postsStore, err := posts.Connect(cfg)
 	if err != nil {

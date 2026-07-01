@@ -3,10 +3,75 @@ package posts
 import (
 	"context"
 	"fmt"
+	"time"
+
+	"github.com/maximrufed/blog-go/internal/logger"
+	"github.com/redis/go-redis/v9"
+	"go.uber.org/zap"
 
 	"github.com/maximrufed/blog-go/internal/config"
-	"github.com/redis/go-redis/v9"
 )
+
+// Redis Hook
+
+type redisHook struct{}
+
+var _ redis.Hook = redisHook{}
+
+func (redisHook) DialHook(hook redis.DialHook) redis.DialHook {
+	return hook
+}
+
+func (redisHook) ProcessHook(hook redis.ProcessHook) redis.ProcessHook {
+	return func(ctx context.Context, cmd redis.Cmder) error {
+		start := time.Now()
+		logger.Log.Info("redis command started", zap.String("cmd", cmd.String()))
+
+		err := hook(ctx, cmd)
+
+		fields := []zap.Field{
+			zap.String("cmd", cmd.String()),
+			zap.Duration("duration", time.Since(start)),
+		}
+		if err != nil && err != redis.Nil {
+			logger.Log.Error("redis command finished with error", append(fields, zap.Error(err))...)
+		} else {
+			logger.Log.Info("redis command finished", fields...)
+		}
+		return err
+	}
+}
+
+func (redisHook) ProcessPipelineHook(hook redis.ProcessPipelineHook) redis.ProcessPipelineHook {
+	return func(ctx context.Context, cmds []redis.Cmder) error {
+		start := time.Now()
+
+		names := make([]string, len(cmds))
+		for i, cmd := range cmds {
+			names[i] = cmd.String()
+		}
+
+		logger.Log.Info("redis pipeline started",
+			zap.Int("commands", len(cmds)),
+			zap.Strings("cmds", names),
+		)
+
+		err := hook(ctx, cmds)
+
+		fields := []zap.Field{
+			zap.Int("commands", len(cmds)),
+			zap.Duration("duration", time.Since(start)),
+		}
+		if err != nil && err != redis.Nil {
+			logger.Log.Error("redis pipeline finished with error", append(fields, zap.Error(err))...)
+		} else {
+			logger.Log.Info("redis pipeline finished", fields...)
+		}
+		return err
+	}
+}
+
+// Redis Hook End
 
 type Likes struct {
 	rdb *redis.Client
@@ -14,6 +79,7 @@ type Likes struct {
 
 func ConnectRedis(cfg *config.Config) (*Likes, error) {
 	rdb := redis.NewClient(&redis.Options{Addr: cfg.REDIS_ADDR})
+	rdb.AddHook(redisHook{})
 
 	if err := rdb.Ping(context.Background()).Err(); err != nil {
 		return nil, fmt.Errorf("redis ping: %w", err)
