@@ -6,12 +6,18 @@ import (
 
 	blogv1 "github.com/maximrufed/blog-go/api/blog/v1"
 	"github.com/maximrufed/blog-go/internal/config"
+	"github.com/maximrufed/blog-go/internal/logger"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
 
 func RunGrpcServer(svc blogv1.BlogServiceServer, cfg *config.Config) error {
-	s := grpc.NewServer()
+	s := grpc.NewServer(
+		grpc.ChainUnaryInterceptor(
+			// grpc_zap.UnaryServerInterceptor(logger.Log),
+			logger.LoggingUnaryInterceptor(logger.Log),
+		),
+	)
 	blogv1.RegisterBlogServiceServer(s, svc)
 	reflection.Register(s)
 
